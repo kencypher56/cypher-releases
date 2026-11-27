@@ -25,7 +25,8 @@ export function aurPackage(cfg, release, files, licenseSha) {
   const app = cfg.apps[slug];
   if (!app) return { skip: `${slug} is not in stores/apps.json` };
   const img = files.appimage;
-  if (!img) return { skip: `${release.tag_name} has no AppImage` };
+  if (!img && files.tarball && app.linux) return tarballPackage(cfg, app, slug, version, files.tarball, licenseSha);
+  if (!img) return { skip: `${release.tag_name} has no AppImage or Linux tar.gz` };
   const pkgname = `${slug}-appimage`;
   const url = `${cfg.site}/projects/${slug}`;
   const desc = app.short.replace(/\.$/, '');
@@ -40,7 +41,7 @@ pkgdesc=${sh(desc)}
 arch=('x86_64')
 url=${sh(url)}
 license=('LicenseRef-Cypher-Store')
-depends=('fuse2')
+depends=('fuse2' 'zlib')
 provides=("\${_name}")
 conflicts=("\${_name}")
 options=('!strip' '!debug')
@@ -63,7 +64,7 @@ prepare() {
   fi
   # Point the menu entry at the command this package installs.
   sed -E -e "s|^Exec=[^ ]+|Exec=/usr/bin/\${_name}|" -e "s|^Icon=.*|Icon=\${_name}|" \\
-    -e '/^X-AppImage-/d' "\${desk}" > "\${_name}.desktop"
+    -e '/^X-AppImage-/d' -e '/^[a-z][^=]*=/d' "\${desk}" > "\${_name}.desktop"
   cp -L "squashfs-root/\${icon}.png" "\${_name}.png"
 }
 
@@ -85,6 +86,7 @@ package() {
 \tarch = x86_64
 \tlicense = LicenseRef-Cypher-Store
 \tdepends = fuse2
+\tdepends = zlib
 \tprovides = ${slug}
 \tconflicts = ${slug}
 \tnoextract = ${img.file}
@@ -98,6 +100,69 @@ package() {
 pkgname = ${pkgname}
 `;
   return { pkgname, files: { PKGBUILD: pkgbuild, '.SRCINFO': srcinfo } };
+}
+
+/* A Linux tar.gz holds <slug>/<exe>/ (a PyInstaller onedir build), its icon
+ * <slug>/<slug>.png and an install.sh for home-folder installs. The package
+ * puts the onedir build in /opt and adds a command and a menu entry. The app
+ * has no public source, so per the AUR's non-free guidelines it takes no -bin. */
+function tarballPackage(cfg, app, slug, version, tar, licenseSha) {
+  const { exe, categories, depends = [] } = app.linux;
+  const desc = app.short.replace(/\.$/, '');
+  const url = `${cfg.site}/projects/${slug}`;
+  const pkgbuild = `# Maintainer: ${MAINTAINER}
+pkgname=${slug}
+_name=${slug}
+_exe=${exe}
+_tarball=${tar.file}
+pkgver=${version}
+pkgrel=1
+pkgdesc=${sh(desc)}
+arch=('x86_64')
+url=${sh(url)}
+license=('LicenseRef-Cypher-Store')
+depends=(${depends.map(d => `'${d}'`).join(' ')})
+options=('!strip' '!debug')
+source=("\${_tarball}::https://github.com/${cfg.repo}/releases/download/\${_name}-v\${pkgver}/\${_tarball}"
+        'LICENSE.txt')
+sha256sums=('${tar.sha256}'
+            '${licenseSha}')
+
+package() {
+  install -dm755 "\${pkgdir}/opt/\${_name}" "\${pkgdir}/usr/bin"
+  cp -dr --no-preserve=ownership "\${srcdir}/\${_name}/\${_exe}/." "\${pkgdir}/opt/\${_name}/"
+  ln -s "/opt/\${_name}/\${_exe}" "\${pkgdir}/usr/bin/\${_name}"
+  install -Dm644 "\${srcdir}/\${_name}/\${_name}.png" "\${pkgdir}/usr/share/pixmaps/\${_name}.png"
+  install -Dm644 /dev/stdin "\${pkgdir}/usr/share/applications/\${_name}.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=${app.name}
+Comment=${desc}
+Exec=/usr/bin/\${_name}
+Icon=\${_name}
+Terminal=false
+Categories=${categories}
+DESKTOP
+  install -Dm644 LICENSE.txt "\${pkgdir}/usr/share/licenses/\${pkgname}/LICENSE"
+}
+`;
+  const srcinfo = `pkgbase = ${slug}
+\tpkgdesc = ${desc}
+\tpkgver = ${version}
+\tpkgrel = 1
+\turl = ${url}
+\tarch = x86_64
+\tlicense = LicenseRef-Cypher-Store
+${depends.map(d => `\tdepends = ${d}\n`).join('')}\toptions = !strip
+\toptions = !debug
+\tsource = ${tar.file}::${tar.url}
+\tsource = LICENSE.txt
+\tsha256sums = ${tar.sha256}
+\tsha256sums = ${licenseSha}
+
+pkgname = ${slug}
+`;
+  return { pkgname: slug, files: { PKGBUILD: pkgbuild, '.SRCINFO': srcinfo } };
 }
 
 async function main(argv) {

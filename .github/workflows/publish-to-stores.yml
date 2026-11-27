@@ -3,6 +3,9 @@ name: Publish to stores
 # A stable release goes to the stores that take the files it has:
 #   .exe      -> WinGet (pull request) and Chocolatey (push)
 #   .AppImage -> AUR (<slug>-appimage package, updated over SSH)
+#   linux .tar.gz -> AUR (<slug> package)
+#   .AppImage / linux .tar.gz -> Snap Store (strict snap) and a .flatpak bundle
+#                attached to the release, for apps with a snap/flatpak entry
 #   all files -> SourceForge (upload), once the app has a SourceForge project
 #   .apk      -> listed in the run summary for the Android stores, which take
 #                uploads by hand in their own consoles
@@ -23,6 +26,8 @@ name: Publish to stores
 #                   hand against SourceForge's published fingerprints
 #   SF_API_KEY      SourceForge Release API key (optional: sets the default
 #                   download for Windows and Linux)
+#   SNAPCRAFT_STORE_CREDENTIALS  output of `snapcraft export-login -` for your
+#                   Snapcraft account, after registering each snap name
 #
 # Run it again for one release:
 #   gh workflow run "Publish to stores" --repo kencypher56/cypher-releases -f tag=cypher-music-v2.141
@@ -50,6 +55,7 @@ jobs:
       version: ${{ steps.make.outputs.version }}
       exe: ${{ steps.make.outputs.exe }}
       appimage: ${{ steps.make.outputs.appimage }}
+      tarball: ${{ steps.make.outputs.tarball }}
       wingetId: ${{ steps.make.outputs.wingetId }}
       chocoId: ${{ steps.make.outputs.chocoId }}
       exeHold: ${{ steps.make.outputs.exeHold }}
@@ -64,6 +70,11 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node stores/make-manifests.mjs "$TAG" --out store-out
+      - if: steps.make.outputs.listed == 'true'
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node stores/make-flatpak.mjs "$TAG" --out store-out/flatpak
       - if: steps.make.outputs.listed == 'true'
         uses: actions/upload-artifact@v7
         with:
@@ -130,7 +141,7 @@ jobs:
 
   aur:
     needs: prepare
-    if: needs.prepare.outputs.listed == 'true' && needs.prepare.outputs.appimage == 'true'
+    if: needs.prepare.outputs.listed == 'true' && (needs.prepare.outputs.appimage == 'true' || needs.prepare.outputs.tarball == 'true')
     runs-on: ubuntu-latest
     steps:
       - id: check
@@ -218,3 +229,107 @@ jobs:
               "https://sourceforge.net/projects/$PROJECT/files/$VERSION/$(basename "$f")" > /dev/null
             echo "Default $os download: $(basename "$f")"
           done
+
+  snap:
+    needs: prepare
+    if: needs.prepare.outputs.listed == 'true' && (needs.prepare.outputs.appimage == 'true' || needs.prepare.outputs.tarball == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - id: gen
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          out=$(node stores/make-snap.mjs "$TAG" --out snap-out)
+          echo "$out"
+          case "$out" in Skipped*) exit 0 ;; esac
+          echo "dir=snap-out/${out%%:*}" >> "$GITHUB_OUTPUT"
+      - if: steps.gen.outputs.dir != ''
+        id: build
+        uses: snapcore/action-build@3bdaa03e1ba6bf59a65f84a751d943d549a54e79 # v1
+        with:
+          path: ${{ steps.gen.outputs.dir }}
+      - if: steps.gen.outputs.dir != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: snap
+          path: ${{ steps.build.outputs.snap }}
+      - if: steps.gen.outputs.dir != ''
+        id: check
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          if [ -z "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
+            echo "::notice::Snap Store skipped: add SNAPCRAFT_STORE_CREDENTIALS. The snap is in the snap artifact."; exit 0
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+      - if: steps.check.outputs.go == 'true'
+        uses: snapcore/action-publish@214b86e5ca036ead1668c79afb81e550e6c54d40 # v1
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        with:
+          snap: ${{ steps.build.outputs.snap }}
+          release: stable
+
+  flatpak:
+    needs: prepare
+    if: needs.prepare.outputs.listed == 'true' && (needs.prepare.outputs.appimage == 'true' || needs.prepare.outputs.tarball == 'true')
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+    outputs:
+      bundle: ${{ steps.find.outputs.bundle }}
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: store-files
+          path: store-out
+      - id: find
+        run: |
+          m=$(ls store-out/flatpak/*/*.yml 2>/dev/null | head -n1)
+          if [ -z "$m" ]; then echo "::notice::No Flatpak for this app (no flatpak entry in stores/apps.json)."; exit 0; fi
+          id=$(basename "$m" .yml)
+          echo "manifest=$m" >> "$GITHUB_OUTPUT"
+          echo "bundle=${id##*.}-$VERSION.flatpak" >> "$GITHUB_OUTPUT"
+      - if: steps.find.outputs.manifest != ''
+        uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6
+        with:
+          bundle: ${{ steps.find.outputs.bundle }}
+          manifest-path: ${{ steps.find.outputs.manifest }}
+          cache: false
+          upload-artifact: false
+      - if: steps.find.outputs.manifest != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: flatpak-bundle
+          path: ${{ steps.find.outputs.bundle }}
+
+  # Only this job can write to the release, and it runs no third-party action.
+  flatpak-release:
+    needs: [prepare, flatpak]
+    if: needs.flatpak.outputs.bundle != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+      BUNDLE: ${{ needs.flatpak.outputs.bundle }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: flatpak-bundle
+      - run: |
+          # A file already on the release is never replaced.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep -qxF "$BUNDLE"; then
+            echo "$BUNDLE is already on $TAG"; exit 0
+          fi
+          sha256sum "$BUNDLE" > "$BUNDLE.sha256"
+          gh release upload "$TAG" "$BUNDLE" "$BUNDLE.sha256" --repo "$GITHUB_REPOSITORY"
+          echo "Attached $BUNDLE to $TAG"
