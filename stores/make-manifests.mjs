@@ -25,9 +25,9 @@ export function parseTag(tag) {
   return { slug: m[1], version: m[2] };
 }
 
-const KINDS = [['exe', /\.exe$/i], ['appimage', /\.AppImage$/], ['apk', /\.apk$/i]];
+const KINDS = [['exe', /\.exe$/i], ['appimage', /\.AppImage$/], ['tarball', /-linux\.tar\.gz$/], ['apk', /\.apk$/i]];
 
-/** The release's exe, AppImage and apk, each with its SHA-256. */
+/** The release's exe, AppImage, Linux tar.gz and apk, each with its SHA-256. */
 export async function pickFiles(release, fetchText = defaultFetchText) {
   const files = {};
   for (const [kind, re] of KINDS) {
@@ -153,6 +153,7 @@ Set-Content -Path "$exe.gui" -Value ''
 const STORES = {
   exe: ['WinGet (pull request to microsoft/winget-pkgs)', 'Chocolatey community repository', 'Uptodown (Windows, upload in the Developers Console)', 'SourceForge'],
   appimage: ['AUR (<slug>-appimage)', 'SourceForge', 'Flathub: only with a manifest you write yourself (Flathub bars AI-written manifests and AI-opened pull requests)'],
+  tarball: ['AUR (<slug>)'],
   apk: ['Uptodown (Android)', 'Huawei AppGallery', 'Samsung Galaxy Store']
 };
 
@@ -187,7 +188,7 @@ export async function build(cfg, release, fetchText) {
   const send = found.exe && !app.exe?.hold;
   const result = {
     listed: true, slug, version, tag: release.tag_name, name: app.name,
-    exe: !!found.exe, appimage: !!found.appimage, apk: !!found.apk,
+    exe: !!found.exe, appimage: !!found.appimage, tarball: !!found.tarball, apk: !!found.apk,
     wingetId: (send && app.wingetId) || '', chocoId: (send && app.chocoId) || '', exeHold: !!(found.exe && !send),
     sourceforge: app.sourceforge || '', files: found
   };
@@ -223,7 +224,7 @@ async function main(argv) {
     mkdirSync(dirname(join(outDir, rel)), { recursive: true });
     writeFileSync(join(outDir, rel), text);
   }
-  const keys = ['listed', 'slug', 'version', 'tag', 'name', 'exe', 'appimage', 'apk', 'wingetId', 'chocoId', 'exeHold', 'sourceforge'];
+  const keys = ['listed', 'slug', 'version', 'tag', 'name', 'exe', 'appimage', 'tarball', 'apk', 'wingetId', 'chocoId', 'exeHold', 'sourceforge'];
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, keys.map(k => `${k}=${result[k] ?? ''}`).join('\n') + '\n');
   console.log(result.listed ? `${result.name} ${result.version}: ${Object.keys(result.files).length} files in ${outDir}` : `Skipped ${tag}: ${result.reason}`);
 }

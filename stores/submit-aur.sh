@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Publishes or updates the AUR package of each AppImage release named here
-# (default: the newest AppImage release of every app). Run it from your own
+# Publishes or updates the AUR package of each AppImage or Linux tar.gz
+# release named here (default: the newest Linux release of every app). Run it from your own
 # machine once your AUR account has your SSH public key (AUR > My Account).
 #
 #   bash stores/submit-aur.sh
 #   bash stores/submit-aur.sh cypher-music-v2.142
 #
 # Each package is committed as you (your git identity) and pushed to
-# ssh://aur@aur.archlinux.org/<name>-appimage.git, which creates it the first time.
+# ssh://aur@aur.archlinux.org/<package>.git, which creates it the first time.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 tags=("$@")
 if [ ${#tags[@]} -eq 0 ]; then
   tags=(cypher-music-v2.141 cypher-contacts-v1.18 cypher-expenses-v3.11 cypher-bot-v1.131
-        cypher-tools-v1.1.0 cypher-share-v3.1.1 cypher-visualizer-v1.1.0 cypher-cv-v1.0.0
-        cypher-printers-v1.0.0 cypher-trainer-v1.0.0)
+        cypher-tools-v1.1.0 cypher-share-v3.1.1 cypher-visualizer-v1.1.0 cypher-cv-v1.0.1
+        cypher-printers-v1.0.1 cypher-trainer-v1.0.1 cypher-zkteko-v2.0.7)
 fi
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT

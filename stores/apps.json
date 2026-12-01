@@ -29,7 +29,24 @@
         "offline"
       ],
       "short": "Offline music and video player with a link downloader and an on-device vocal and instrument separator.",
-      "description": "Cypher Music is a full offline media library — songs, albums, artists, playlists and videos, all scanned from the machine it runs on. On top of the player it carries two things most players do not: a downloader that pulls audio or video from hundreds of sites, and a vocal and instrument separator that pulls a finished track apart into its vocal and instrumental stems. Both of them run on your own computer or phone, with nothing uploaded anywhere."
+      "description": "Cypher Music is a full offline media library — songs, albums, artists, playlists and videos, all scanned from the machine it runs on. On top of the player it carries two things most players do not: a downloader that pulls audio or video from hundreds of sites, and a vocal and instrument separator that pulls a finished track apart into its vocal and instrumental stems. Both of them run on your own computer or phone, with nothing uploaded anywhere.",
+      "flatpak": {
+        "id": "io.github.kencypher56.CypherMusic",
+        "permissions": [
+          "--share=network",
+          "--socket=pulseaudio",
+          "--filesystem=home"
+        ]
+      },
+      "snap": {
+        "summary": "Offline music and video player with a downloader and vocal separator",
+        "plugs": [
+          "network",
+          "home",
+          "removable-media",
+          "audio-playback"
+        ]
+      }
     },
     "cypher-contacts": {
       "name": "Cypher Contacts",
@@ -51,7 +68,22 @@
         "offline"
       ],
       "short": "Exports your address book eleven ways and imports it back, on your own device.",
-      "description": "Most phones will happily show you your contacts and then fight you when you try to take them somewhere else. Cypher Contacts is built around the opposite idea: browse and edit normally, then export the whole address book into whatever format the next tool actually reads — and import it back the same way."
+      "description": "Most phones will happily show you your contacts and then fight you when you try to take them somewhere else. Cypher Contacts is built around the opposite idea: browse and edit normally, then export the whole address book into whatever format the next tool actually reads — and import it back the same way.",
+      "flatpak": {
+        "id": "io.github.kencypher56.CypherContacts",
+        "permissions": [
+          "--share=network",
+          "--filesystem=home"
+        ]
+      },
+      "snap": {
+        "summary": "Exports your address book eleven ways and imports it back",
+        "plugs": [
+          "network",
+          "home",
+          "removable-media"
+        ]
+      }
     },
     "cypher-expenses": {
       "name": "Cypher Expenses",
@@ -72,7 +104,22 @@
         "offline"
       ],
       "short": "Records expenses and money in, and turns them into statements and PDF reports.",
-      "description": "Money in, money out, and an honest answer to where it went. Cypher Expenses keeps a running balance, breaks spending down by category, and exports a detailed or summary statement as a PDF for any date range. Everything is stored on the device and it never asks you to make an account."
+      "description": "Money in, money out, and an honest answer to where it went. Cypher Expenses keeps a running balance, breaks spending down by category, and exports a detailed or summary statement as a PDF for any date range. Everything is stored on the device and it never asks you to make an account.",
+      "flatpak": {
+        "id": "io.github.kencypher56.CypherExpenses",
+        "permissions": [
+          "--share=network",
+          "--filesystem=home"
+        ]
+      },
+      "snap": {
+        "summary": "Records expenses and income, and turns them into statements and PDFs",
+        "plugs": [
+          "network",
+          "home",
+          "removable-media"
+        ]
+      }
     },
     "cypher-bot": {
       "name": "Cypher BOT",
@@ -93,7 +140,24 @@
         "offline"
       ],
       "short": "Turns a Reddit thread into a narrated video, read in the character voices you pick.",
-      "description": "Paste a Reddit thread, pick a voice, and Cypher BOT reads the post and its comments aloud over a background and renders the whole thing as a finished video file. The speech engine and every character voice run on the device — no server, no API key, and the thread you are reading is not uploaded anywhere."
+      "description": "Paste a Reddit thread, pick a voice, and Cypher BOT reads the post and its comments aloud over a background and renders the whole thing as a finished video file. The speech engine and every character voice run on the device — no server, no API key, and the thread you are reading is not uploaded anywhere.",
+      "flatpak": {
+        "id": "io.github.kencypher56.CypherBot",
+        "permissions": [
+          "--share=network",
+          "--socket=pulseaudio",
+          "--filesystem=home"
+        ]
+      },
+      "snap": {
+        "summary": "Turns a Reddit thread into a narrated video in the voices you pick",
+        "plugs": [
+          "network",
+          "home",
+          "removable-media",
+          "audio-playback"
+        ]
+      }
     },
     "cypher-tools": {
       "name": "Cypher Tools",
@@ -115,7 +179,22 @@
         "offline"
       ],
       "short": "Sixty-eight offline tools for PDFs, Office files, images, audio, video and archives. Drop a file, pick a tool, done.",
-      "description": "Cypher Tools is one toolbox for the file jobs that usually send you to a website: MP4 to MP3, Word to PDF, PDF to Excel, signing a PDF, shrinking photos, ZIP to RAR. Drop a file and it shows the tools that fit. All 68 tools run on your own device, with no account and no upload, and the result lands next to the original without touching it. On a PC it drives real engines: a bundled ffmpeg, Microsoft Office or LibreOffice, and WinRAR."
+      "description": "Cypher Tools is one toolbox for the file jobs that usually send you to a website: MP4 to MP3, Word to PDF, PDF to Excel, signing a PDF, shrinking photos, ZIP to RAR. Drop a file and it shows the tools that fit. All 68 tools run on your own device, with no account and no upload, and the result lands next to the original without touching it. On a PC it drives real engines: a bundled ffmpeg, Microsoft Office or LibreOffice, and WinRAR.",
+      "flatpak": {
+        "id": "io.github.kencypher56.CypherTools",
+        "permissions": [
+          "--share=network",
+          "--filesystem=home"
+        ]
+      },
+      "snap": {
+        "summary": "Sixty-eight offline tools for PDFs, Office files, images, audio and video",
+        "plugs": [
+          "network",
+          "home",
+          "removable-media"
+        ]
+      }
     },
     "cypher-share": {
       "name": "Cypher Share",
@@ -136,7 +215,26 @@
         "offline"
       ],
       "short": "Sends files and whole folders between your computers and your phone, at the full speed of your own network.",
-      "description": "Cypher Share moves files and entire folder trees between Windows and Linux computers and Android phones on the same local network. Start it on two devices and they find each other by themselves: there is no account, no pairing code and no server in the middle. Pick what to send, tap the device, and the receiver decides what comes in. The data travels device to device over parallel connections and never leaves your network."
+      "description": "Cypher Share moves files and entire folder trees between Windows and Linux computers and Android phones on the same local network. Start it on two devices and they find each other by themselves: there is no account, no pairing code and no server in the middle. Pick what to send, tap the device, and the receiver decides what comes in. The data travels device to device over parallel connections and never leaves your network.",
+      "flatpak": {
+        "id": "io.github.kencypher56.CypherShare",
+        "permissions": [
+          "--share=network",
+          "--filesystem=home"
+        ]
+      },
+      "snap": {
+        "summary": "Sends files and folders between your computers and phone on your network",
+        "plugs": [
+          "network",
+          "network-bind",
+          "home",
+          "removable-media"
+        ]
+      },
+      "linux": {
+        "electron": false
+      }
     },
     "cypher-visualizer": {
       "name": "Cypher Visualizer",
@@ -156,7 +254,22 @@
         "spectrum"
       ],
       "short": "A real-time visualizer for whatever your computer is playing, drawn in a small desktop overlay.",
-      "description": "Cypher Visualizer turns whatever your computer is already playing, from YouTube and Spotify to VLC and games, into a live visualization in a corner of your desktop. There is no window around it, no background and nothing to click: the mouse goes straight through to whatever sits underneath. Thirty visualizers, from GLava-style bars to 3D tunnels, follow the bass, mids and treble as they happen."
+      "description": "Cypher Visualizer turns whatever your computer is already playing, from YouTube and Spotify to VLC and games, into a live visualization in a corner of your desktop. There is no window around it, no background and nothing to click: the mouse goes straight through to whatever sits underneath. Thirty visualizers, from GLava-style bars to 3D tunnels, follow the bass, mids and treble as they happen.",
+      "flatpak": {
+        "id": "io.github.kencypher56.CypherVisualizer",
+        "permissions": [
+          "--share=network",
+          "--socket=pulseaudio"
+        ]
+      },
+      "snap": {
+        "summary": "A real-time visualizer for whatever your computer is playing",
+        "plugs": [
+          "network",
+          "audio-playback",
+          "audio-record"
+        ]
+      }
     },
     "cypher-cv": {
       "name": "Cypher CV",
@@ -178,7 +291,22 @@
         "offline"
       ],
       "short": "Scores your CV for applicant tracking systems out of 10, then improves and tailors it, offline.",
-      "description": "Cypher CV reads your CV the way applicant tracking systems do and scores it out of 10, with every point explained. It fixes what it can from your own words, asks you for the numbers and facts only you know, tailors the CV to a job without inventing skills, and exports Word and PDF files that keep your formatting. Everything runs on your computer: no account, no API key, no upload."
+      "description": "Cypher CV reads your CV the way applicant tracking systems do and scores it out of 10, with every point explained. It fixes what it can from your own words, asks you for the numbers and facts only you know, tailors the CV to a job without inventing skills, and exports Word and PDF files that keep your formatting. Everything runs on your computer: no account, no API key, no upload.",
+      "flatpak": {
+        "id": "io.github.kencypher56.CypherCV",
+        "permissions": [
+          "--share=network",
+          "--filesystem=home"
+        ]
+      },
+      "snap": {
+        "summary": "Scores your CV for ATS out of 10, then improves and tailors it, offline",
+        "plugs": [
+          "network",
+          "home",
+          "removable-media"
+        ]
+      }
     },
     "cypher-printers": {
       "name": "Cypher Printers",
@@ -222,6 +350,53 @@
       ],
       "short": "Installs every Cypher Android app and tells you when an update is out.",
       "description": "Installs every Cypher Android app and tells you when an update is out. Official builds from the GitHub release, with a SHA-256 for every file. No ads, not in the store and not in the apps. No account: download it and it is yours to keep."
+    },
+    "cypher-zkteko": {
+      "name": "Cypher-ZKTeko",
+      "linux": {
+        "exe": "Cypher-ZKTeko",
+        "categories": "Office;",
+        "depends": [
+          "glibc",
+          "gcc-libs",
+          "libx11",
+          "libxau",
+          "libxdmcp",
+          "libxrender",
+          "fontconfig",
+          "freetype2",
+          "libpng",
+          "brotli",
+          "ttf-font"
+        ]
+      },
+      "tags": [
+        "attendance",
+        "zkteco",
+        "biometric",
+        "time-clock",
+        "payroll",
+        "reports"
+      ],
+      "short": "Reads the punches off a ZKTeco terminal and turns them into reports payroll will accept.",
+      "description": "Cypher-ZKTeko is a desktop console for ZKTeco biometric attendance terminals. It reaches the device over the network, a USB export or a serial port, pulls the enrolled users and their punches, applies your shift policy, and gives three reports: a Summary per person, Day by day, and every Punch. Absences are reported rather than dropped, so every employee has a row for every working day in range. Exports go to Excel, PDF, CSV and JSON.",
+      "flatpak": {
+        "id": "io.github.kencypher56.CypherZKTeko",
+        "permissions": [
+          "--share=network",
+          "--device=all",
+          "--filesystem=home"
+        ]
+      },
+      "snap": {
+        "summary": "Reads punches off a ZKTeco terminal and turns them into payroll reports",
+        "plugs": [
+          "network",
+          "home",
+          "removable-media",
+          "raw-usb"
+        ]
+      }
     }
   }
 }

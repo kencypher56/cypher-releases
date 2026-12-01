@@ -48,16 +48,30 @@ SourceForge's Terms of Use (section 10) require everything uploaded through its 
 
 ## AUR (Linux)
 
-Each app with an AppImage gets a `<slug>-appimage` package that installs the AppImage unchanged in `/opt`, with a command, a menu entry and an icon. All ten were test-built with makepkg.
+Eleven packages, all built with makepkg, checked with namcap, installed with pacman and removed again in a clean Arch system (2026-11-27):
 
-1. Make an AUR account at aur.archlinux.org and add your SSH public key under My Account.
-2. Publish all ten from this folder (it commits as your git identity and pushes):
+- `<slug>-appimage` for the ten AppImage apps: the AppImage unchanged in `/opt`, with a command, a menu entry and an icon.
+- `cypher-zkteko` from the Linux tar.gz: the app folder in `/opt`, using Arch's own X11 and font libraries (it was started from the package to check). No `-bin` suffix, as the AUR's non-free guidelines ask for an app with no public source.
+
+1. Make an account at https://aur.archlinux.org/register.
+2. Make a key just for the AUR, then paste the contents of `~/.ssh/aur.pub` (the public half only) into My Account > SSH Public Key:
+
+   ```bash
+   ssh-keygen -t ed25519 -f ~/.ssh/aur -C aur && printf 'Host aur.archlinux.org\n  User aur\n  IdentityFile ~/.ssh/aur\n' >> ~/.ssh/config
+   ```
+
+3. Publish all eleven from this folder. It commits as your git identity and pushes each package:
 
    ```bash
    bash stores/submit-aur.sh
    ```
 
-3. For later releases, store `AUR_SSH_KEY` and `AUR_KNOWN_HOSTS` (the output of `ssh-keyscan aur.archlinux.org`, checked against the fingerprints on aur.archlinux.org). The workflow then updates the package.
+4. So that later releases update the AUR by themselves, put the key in GitHub's secrets (read from the file, never printed). Compare the printed fingerprints with the ones on aur.archlinux.org before the second command:
+
+   ```bash
+   ssh-keyscan aur.archlinux.org > /tmp/aur_hosts && ssh-keygen -lf /tmp/aur_hosts
+   gh secret set AUR_SSH_KEY --repo kencypher56/cypher-releases < ~/.ssh/aur && gh secret set AUR_KNOWN_HOSTS --repo kencypher56/cypher-releases < /tmp/aur_hosts && rm /tmp/aur_hosts
+   ```
 
 ## Uptodown (Windows and Android)
 
@@ -75,12 +89,32 @@ All four were submitted for review on 2026-11-27 and show Reviewing. Nothing is 
 
 Skipped at your request on 2026-11-27: the Seller Portal sign-up asked for fees.
 
-## Flathub and Snap Store (Linux)
+## Snap Store (Linux)
 
-Nothing prepared, on purpose.
+Nine strict snaps: Music, Contacts, Expenses, BOT, Tools, Share, Visualizer, CV and Cypher-ZKTeko (`stores/make-snap.mjs`). Printers and Trainer are left out: one installs system printer drivers, the other starts your own Steam and Proton, and strict confinement allows neither (they would need a classic snap, which the Snap Store reviews by hand). Snaps cannot be built on this PC (no snapd), so the "Publish to stores" workflow builds them on GitHub's Ubuntu runners; until it has run they are untested.
 
-- **Flathub** does not accept manifests written or assisted by AI, or submission pull requests opened by AI tools, and it asks you to disclose AI-generated code inside the app. A Flathub listing means writing the Flatpak manifest and the pull request yourself.
-- **Snap Store:** a `snapcraft.yaml` per app (Electron apps usually use the gnome extension) with strict confinement and the right plugs, a registered snap name and a store review.
+1. Sign in at https://snapcraft.io with an Ubuntu One account and register the nine names at https://snapcraft.io/register-snap: cypher-music, cypher-contacts, cypher-expenses, cypher-bot, cypher-tools, cypher-share, cypher-visualizer, cypher-cv, cypher-zkteko.
+2. Make upload credentials. This needs snapcraft, which on Deepin means installing snapd first (your machine, your call):
+
+   ```bash
+   sudo apt install snapd && sudo snap install snapcraft --classic && snapcraft export-login --acls package_access,package_push,package_update,package_release /tmp/snap.cred && gh secret set SNAPCRAFT_STORE_CREDENTIALS --repo kencypher56/cypher-releases < /tmp/snap.cred && rm /tmp/snap.cred
+   ```
+
+3. Build and publish the current versions (each run also builds without the secret, as an artifact, if you want to try them first):
+
+   ```bash
+   for t in cypher-music-v2.141 cypher-contacts-v1.18 cypher-expenses-v3.11 cypher-bot-v1.131 cypher-tools-v1.1.0 cypher-share-v3.1.1 cypher-visualizer-v1.1.0 cypher-cv-v1.0.1 cypher-zkteko-v2.0.7; do gh workflow run "Publish to stores" --repo kencypher56/cypher-releases -f tag=$t; done
+   ```
+
+Visualizer's `audio-record` plug is not connected automatically: users run `snap connect cypher-visualizer:audio-record`, or you ask for auto-connection on the Snap Store forum.
+
+## Flatpak (Linux)
+
+Nine self-hosted `.flatpak` bundles (same nine apps as the snaps), built with flatpak-builder on the freedesktop 25.08 runtime and the Electron base app, installed and started to check (`stores/make-flatpak.mjs`). They are attached to each GitHub release; users install one with `flatpak install --user <file>.flatpak`, which fetches the runtime from Flathub. Bundles do not update through `flatpak update`. Inside a Flatpak, snap or AUR install the app's own update check still downloads the new AppImage and only shows the file, because it cannot replace a package-managed install; teaching it to say "update with your package manager" instead is a change to the shared updater that reaches users with each app's next release.
+
+Later releases get their bundle from the workflow's flatpak job, automatically.
+
+**Flathub** is a separate matter: it bars manifests written or assisted by AI, and AI-opened submission pull requests, so the manifests here cannot be submitted there. A Flathub listing means writing the manifest and the pull request yourself (https://docs.flathub.org/docs/for-app-authors/submission).
 
 ## When a listing goes live
 

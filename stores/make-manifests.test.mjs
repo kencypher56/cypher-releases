@@ -17,8 +17,7 @@ test('parseTag splits slug and version', () => {
 });
 
 test('apps nobody listed, drafts and pre-releases produce nothing', async () => {
-  for (const r of [release('cypher-hr-v1.920.1004', ['CypherHR-Setup-1.920.1004.zip']),
-                   release('cypher-zkteko-v2.0.6', ['CypherZKTeko-Setup-2.0.6.zip']),
+  for (const r of [release('cypher-hr-v1.920.1004', ['CypherHR-Setup-1.920.1004.zip', 'CypherHR-1.920.1004-linux.tar.gz']),
                    release('cypher-music-v2.142', ['CypherMusic-Setup-2.142.exe'], { prerelease: true })]) {
     const out = await build(cfg, r);
     assert.equal(out.listed, false, r.tag_name);
@@ -90,6 +89,73 @@ test('an AppImage release becomes an AUR package; others are skipped', async () 
   assert.match(aurPackage(cfg, apkOnly, await pickFiles(apkOnly), 'x').skip, /no AppImage/);
   const hr = release('cypher-hr-v1.920.1004', ['CypherHR-1.920.1004-x86_64.AppImage']);
   assert.match(aurPackage(cfg, hr, await pickFiles(hr), 'x').skip, /not in stores\/apps\.json/);
+});
+
+test('a Linux tar.gz release becomes an AUR package that installs under /opt', async () => {
+  const { aurPackage } = await import('./make-aur.mjs');
+  const r = release('cypher-zkteko-v2.0.7', ['CypherZKTeko-Setup-2.0.7.zip', 'CypherZKTeko-2.0.7-linux.tar.gz']);
+  const built = await build(cfg, r);
+  assert.deepEqual([built.listed, built.exe, built.appimage, built.tarball], [true, false, false, true]);
+  assert.equal(built.wingetId, '');
+  assert.equal(built.sourceforge, '');
+  const out = aurPackage(cfg, r, await pickFiles(r), 'cd'.repeat(32));
+  assert.equal(out.pkgname, 'cypher-zkteko');
+  assert.match(out.files.PKGBUILD, /^pkgver=2\.0\.7$/m);
+  assert.match(out.files.PKGBUILD, /^_exe=Cypher-ZKTeko$/m);
+  assert.match(out.files.PKGBUILD, /ln -s "\/opt\/\$\{_name\}\/\$\{_exe\}" "\$\{pkgdir\}\/usr\/bin\/\$\{_name\}"/);
+  assert.doesNotMatch(out.files.PKGBUILD, /fuse2|AppImage/);
+  assert.match(out.files['.SRCINFO'], /^\tsource = CypherZKTeko-2\.0\.7-linux\.tar\.gz::https:\/\/example\.test\//m);
+  assert.match(out.files['.SRCINFO'], /^pkgname = cypher-zkteko$/m);
+});
+
+test('an Electron AppImage becomes a Flatpak on the Electron base app, with its own permissions', async () => {
+  const { flatpakFiles } = await import('./make-flatpak.mjs');
+  const r = release('cypher-cv-v1.0.1', ['CypherCV-1.0.1.exe', 'CypherCV-1.0.1-x86_64.AppImage']);
+  const out = flatpakFiles(cfg, r, await pickFiles(r));
+  assert.equal(out.id, 'io.github.kencypher56.CypherCV');
+  const yml = out.files['io.github.kencypher56.CypherCV.yml'];
+  assert.match(yml, /^base: org\.electronjs\.Electron2\.BaseApp$/m);
+  assert.match(yml, /^command: cypher-cv$/m);
+  assert.match(yml, new RegExp(`sha256: ${SHA}`));
+  assert.match(yml, /- --filesystem=home$/m);
+  assert.match(yml, /- "sh install-appimage\.sh cypher-cv io\.github\.kencypher56\.CypherCV"$/m);
+  assert.equal(out.script, 'install-appimage.sh');
+  assert.match(out.files['io.github.kencypher56.CypherCV.metainfo.xml'], /<release version="1\.0\.1"/);
+  assert.match(out.files['io.github.kencypher56.CypherCV.metainfo.xml'], /<project_license>LicenseRef-proprietary/);
+});
+
+test('a Linux tar.gz becomes a Flatpak without the Electron base; sandbox-hostile apps get none', async () => {
+  const { flatpakFiles } = await import('./make-flatpak.mjs');
+  const zk = release('cypher-zkteko-v2.0.7', ['CypherZKTeko-2.0.7-linux.tar.gz']);
+  const out = flatpakFiles(cfg, zk, await pickFiles(zk));
+  const yml = out.files[`${out.id}.yml`];
+  assert.doesNotMatch(yml, /Electron2/);
+  assert.match(yml, /Cypher-ZKTeko/);
+  assert.match(yml, /- --device=all$/m);
+  const sh = release('cypher-share-v3.1.1', ['CypherShare-3.1.1-x86_64.AppImage']);
+  const share = flatpakFiles(cfg, sh, await pickFiles(sh));
+  assert.doesNotMatch(share.files[`${share.id}.yml`], /Electron2/, 'Share is PyInstaller, not Electron');
+  assert.equal(share.script, 'install-appimage.sh');
+  const pr = release('cypher-printers-v1.0.1', ['CypherPrinters-1.0.1-x86_64.AppImage']);
+  assert.match(flatpakFiles(cfg, pr, await pickFiles(pr)).skip, /no flatpak entry/);
+});
+
+test('an AppImage or Linux tar.gz becomes a strict snap with the app\'s own plugs', async () => {
+  const { snapFiles } = await import('./make-snap.mjs');
+  const r = release('cypher-share-v3.1.1', ['CypherShare-3.1.1-x86_64.AppImage']);
+  const out = snapFiles(cfg, r, await pickFiles(r));
+  const y = out.files['snap/snapcraft.yaml'];
+  assert.equal(out.name, 'cypher-share');
+  assert.match(y, /^name: cypher-share$/m);
+  assert.match(y, /^version: '3\.1\.1'$/m);
+  assert.match(y, /^confinement: strict$/m);
+  assert.match(y, new RegExp(`source-checksum: sha256/${SHA}`));
+  assert.match(y, /plugs: \[network, network-bind, home, removable-media\]/);
+  assert.ok(/^summary: (.*)$/m.exec(y)[1].length <= 78);
+  const zk = release('cypher-zkteko-v2.0.7', ['CypherZKTeko-2.0.7-linux.tar.gz']);
+  assert.match(snapFiles(cfg, zk, await pickFiles(zk)).files['snap/snapcraft.yaml'], /source-type: tar/);
+  const tr = release('cypher-trainer-v1.0.1', ['CypherTrainer-1.0.1-x86_64.AppImage']);
+  assert.match(snapFiles(cfg, tr, await pickFiles(tr)).skip, /no snap entry/);
 });
 
 test('two files of one kind is an error, not a guess', async () => {
