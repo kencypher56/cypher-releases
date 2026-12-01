@@ -154,8 +154,19 @@ test('an AppImage or Linux tar.gz becomes a strict snap with the app\'s own plug
   assert.ok(/^summary: (.*)$/m.exec(y)[1].length <= 78);
   const zk = release('cypher-zkteko-v2.0.7', ['CypherZKTeko-2.0.7-linux.tar.gz']);
   assert.match(snapFiles(cfg, zk, await pickFiles(zk)).files['snap/snapcraft.yaml'], /source-type: tar/);
+  const pr = release('cypher-printers-v1.0.1', ['CypherPrinters-1.0.1-x86_64.AppImage']);
+  assert.match(snapFiles(cfg, pr, await pickFiles(pr)).skip, /no snap entry/);
+});
+
+test('Trainer becomes a classic snap: no sandbox, host libraries, like its AppImage', async () => {
+  const { snapFiles } = await import('./make-snap.mjs');
   const tr = release('cypher-trainer-v1.0.1', ['CypherTrainer-1.0.1-x86_64.AppImage']);
-  assert.match(snapFiles(cfg, tr, await pickFiles(tr)).skip, /no snap entry/);
+  const y = snapFiles(cfg, tr, await pickFiles(tr)).files['snap/snapcraft.yaml'];
+  assert.match(y, /^confinement: classic$/m);
+  assert.doesNotMatch(y, /extensions:|plugs:|stage-packages:|TMPDIR/);
+  assert.match(y, /^lint:\n {2}ignore: \[classic, library\]$/m);
+  assert.match(y, /--no-sandbox/);
+  assert.ok(/^summary: (.*)$/m.exec(y)[1].length <= 78);
 });
 
 test('two files of one kind is an error, not a guess', async () => {

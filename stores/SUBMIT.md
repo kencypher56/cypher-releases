@@ -91,9 +91,9 @@ Skipped at your request on 2026-11-27: the Seller Portal sign-up asked for fees.
 
 ## Snap Store (Linux)
 
-Nine strict snaps: Music, Contacts, Expenses, BOT, Tools, Share, Visualizer, CV and Cypher-ZKTeko (`stores/make-snap.mjs`). Printers and Trainer are left out: one installs system printer drivers, the other starts your own Steam and Proton, and strict confinement allows neither (they would need a classic snap, which the Snap Store reviews by hand). Snaps cannot be built on this PC (no snapd), so the "Publish to stores" workflow builds them on GitHub's Ubuntu runners; until it has run they are untested.
+Nine strict snaps: Music, Contacts, Expenses, BOT, Tools, Share, Visualizer, CV and Cypher-ZKTeko, plus a classic snap for Trainer (`stores/make-snap.mjs`). Trainer starts your own Steam and Proton and reads the game's process, which strict confinement blocks, so its snap has no sandbox and uses the system's libraries, exactly like its AppImage; its build script was run against the 1.0.1 AppImage and the app started from the result. Printers is left out: it installs system printer drivers, which no snap may do. Snaps cannot be built on this PC (no snapd), so the "Publish to stores" workflow builds them on GitHub's Ubuntu runners; until it has run they are untested.
 
-1. Sign in at https://snapcraft.io with an Ubuntu One account and register the nine names at https://snapcraft.io/register-snap: cypher-music, cypher-contacts, cypher-expenses, cypher-bot, cypher-tools, cypher-share, cypher-visualizer, cypher-cv, cypher-zkteko.
+1. Sign in at https://snapcraft.io with an Ubuntu One account and register the ten names at https://snapcraft.io/register-snap: cypher-music, cypher-contacts, cypher-expenses, cypher-bot, cypher-tools, cypher-share, cypher-visualizer, cypher-cv, cypher-zkteko, cypher-trainer.
 2. Make upload credentials. This needs snapcraft, which on Deepin means installing snapd first (your machine, your call):
 
    ```bash
@@ -103,8 +103,10 @@ Nine strict snaps: Music, Contacts, Expenses, BOT, Tools, Share, Visualizer, CV 
 3. Build and publish the current versions (each run also builds without the secret, as an artifact, if you want to try them first):
 
    ```bash
-   for t in cypher-music-v2.141 cypher-contacts-v1.18 cypher-expenses-v3.11 cypher-bot-v1.131 cypher-tools-v1.1.0 cypher-share-v3.1.1 cypher-visualizer-v1.1.0 cypher-cv-v1.0.1 cypher-zkteko-v2.0.7; do gh workflow run "Publish to stores" --repo kencypher56/cypher-releases -f tag=$t; done
+   for t in cypher-music-v2.141 cypher-contacts-v1.18 cypher-expenses-v3.11 cypher-bot-v1.131 cypher-tools-v1.1.0 cypher-share-v3.1.1 cypher-visualizer-v1.1.0 cypher-cv-v1.0.1 cypher-zkteko-v2.0.7 cypher-trainer-v1.0.1; do gh workflow run "Publish to stores" --repo kencypher56/cypher-releases -f tag=$t; done
    ```
+
+Trainer's snap is classic, so the Snap Store holds it for manual review: after registering `cypher-trainer`, post a classic confinement request in the "store-requests" category of https://forum.snapcraft.io, saying it launches the user's own Steam and Proton and attaches the user's trainer to the game process, which no interface covers. Until a reviewer approves it, the upload waits in review and nothing is released.
 
 Visualizer's `audio-record` plug is not connected automatically: users run `snap connect cypher-visualizer:audio-record`, or you ask for auto-connection on the Snap Store forum.
 
