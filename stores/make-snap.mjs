@@ -35,6 +35,7 @@ test -n "$exe" && test -x "$root/$exe"
 dest="$CRAFT_PART_INSTALL/opt/${slug}"
 mkdir -p "$CRAFT_PART_INSTALL/opt" "$CRAFT_PART_INSTALL/usr/share/applications"
 cp -a "$root" "$dest"
+chmod -R go+rX "$dest"
 rm -f "$dest/AppRun" "$dest/.DirIcon" "$dest"/*.desktop
 cp -L "$root/$icon.png" "$dest/icon.png"
 # Chromium's setuid sandbox cannot work inside a snap; snapd confines the app instead.

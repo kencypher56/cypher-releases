@@ -152,6 +152,8 @@ test('an AppImage or Linux tar.gz becomes a strict snap with the app\'s own plug
   assert.match(y, new RegExp(`source-checksum: sha256/${SHA}`));
   assert.match(y, /plugs: \[network, network-bind, home, removable-media\]/);
   assert.ok(/^summary: (.*)$/m.exec(y)[1].length <= 78);
+  // electron-builder AppImages unpack to a 0700 root, which snap pack rejects.
+  assert.match(y, /cp -a "\$root" "\$dest"\n\s*chmod -R go\+rX "\$dest"/);
   const zk = release('cypher-zkteko-v2.0.7', ['CypherZKTeko-2.0.7-linux.tar.gz']);
   assert.match(snapFiles(cfg, zk, await pickFiles(zk)).files['snap/snapcraft.yaml'], /source-type: tar/);
   const pr = release('cypher-printers-v1.0.1', ['CypherPrinters-1.0.1-x86_64.AppImage']);
