@@ -120,5 +120,5 @@ Later releases get their bundle from the workflow's flatpak job, automatically.
 
 ## When a listing goes live
 
-1. Add it to `portfolio/site/marketplaces.js`. The app page then shows it.
+1. WinGet, the AUR, the Snap Store and Uptodown need nothing: every site build (daily, and on each release) asks those stores which listings are live, and the app page then shows the listing and its install command (`portfolio/site/marketplaces.js`, `STORE_APPS`). Huawei AppGallery and any other store whose page a build cannot check: add the listing to `LISTINGS` in that file.
 2. Change its row in `stores/REPORT.md` to Published, with the URL.

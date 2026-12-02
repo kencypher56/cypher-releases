@@ -4,9 +4,14 @@ name: Rebuild Cypher Store
 # edited or deleted release only needs a rebuild to show up on
 # cypherstore.vercel.app. Run it by hand after `gh release upload` too:
 #   gh workflow run "Rebuild Cypher Store" --repo kencypher56/cypher-releases
+# The daily run picks up store listings approved since the last build (WinGet,
+# AUR, Snap Store, Uptodown): the build asks each store, see
+# portfolio/site/marketplaces.js.
 on:
   release:
     types: [published, edited, deleted]
+  schedule:
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions: {}

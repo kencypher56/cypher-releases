@@ -1,10 +1,10 @@
 # Store distribution report
 
-Updated 2026-11-28 (Linux: nine Flatpak bundles published on GitHub releases, eleven AUR packages built and install-tested, nine snaps prepared for the workflow to build; CV and Printers 1.0.1 sent to Uptodown; four apps submitted to Huawei AppGallery; WinGet validation; AUR and SourceForge prepared; Aptoide dropped at your request). **No store listing is live yet.** The only published items are the nine self-hosted Flatpak bundles on GitHub releases (their rows link to them); no marketplace has a listing URL, so Cypher Store shows no marketplace links.
+Updated 2026-11-28 (Linux: nine Flatpak bundles published on GitHub releases, eleven AUR packages built and install-tested, nine snaps prepared for the workflow to build; CV and Printers 1.0.1 sent to Uptodown; four apps submitted to Huawei AppGallery; WinGet validation; AUR and SourceForge prepared; Aptoide dropped at your request). **Live listing: Cypher Expenses on Huawei AppGallery (2026-12-02).** The only published items are the nine self-hosted Flatpak bundles on GitHub releases (their rows link to them); no marketplace has a listing URL, so Cypher Store shows no marketplace links.
 
 Author on every listing: Muhammad Waleed Amjad (Kencypher). Cypher HR is left out entirely, as instructed.
 
-Counts: Published 9 · Submitted for review 28 · Awaiting credentials 29 · Manual action required 42 · Unsupported format 1 · Failed 0.
+Counts: Published 10 · Submitted for review 27 · Awaiting credentials 29 · Manual action required 42 · Unsupported format 1 · Failed 0.
 
 | App | Format | Marketplace | Version | Status | Listing URL | Why it is not published |
 |---|---|---|---|---|---|---|
@@ -42,7 +42,7 @@ Counts: Published 9 · Submitted for review 28 · Awaiting credentials 29 · Man
 | Cypher Expenses | AppImage | Flatpak bundle | 3.11 | Published | https://github.com/kencypher56/cypher-releases/releases/tag/cypher-expenses-v3.11 | Self-hosted `CypherExpenses-3.11.flatpak` attached to the release with its .sha256; built with flatpak-builder, installed and started to check (2026-11-27/28). Install: `flatpak install --user CypherExpenses-3.11.flatpak`. No `flatpak update`: each release brings a new bundle. |
 | Cypher Expenses | AppImage | Snap Store | 3.11 | Awaiting credentials | — | Strict snap on core24 with the GNOME extension (`stores/make-snap.mjs`); its build script was run against the release file. snapcraft itself runs in the workflow (no snapd here), so the snap is not built yet. Needs the name registered on snapcraft.io and the SNAPCRAFT_STORE_CREDENTIALS secret. |
 | Cypher Expenses | apk | Uptodown | 3.11 | Submitted for review | — | Sent to Uptodown's editors on 2026-11-25 (developer console app ID 1000969429); listing text, icon, licence, age rating and screenshots filled in. Their review takes a few days. |
-| Cypher Expenses | apk | Huawei AppGallery | 3.11 | Submitted for review | — | Submitted as Cypher Expenses 3.11 on 2026-11-27 (app ID 119991061); status Reviewing. Age rating 16+, all countries except the Chinese mainland. Huawei's review usually takes a few working days. |
+| Cypher Expenses | apk | Huawei AppGallery | 3.11 | Published | https://appgallery.huawei.com/app/C119991061 | Live since 2026-11-30 (version 3.11, app ID 119991061); linked from Cypher Store. |
 | Cypher Expenses | apk | Samsung Galaxy Store | 3.11 | Manual action required | — | Skipped at your request (2026-11-27): the Seller Portal sign-up asked for fees. |
 | Cypher BOT | exe | WinGet | 1.123 | Submitted for review | — | Pull request https://github.com/microsoft/winget-pkgs/pull/488918 is open. CLA signed and automated validation passed (2026-11-25). Waits for a moderator. |
 | Cypher BOT | exe | Chocolatey | 1.123 | Awaiting credentials | — | Package ready in stores/chocolatey. Needs a community.chocolatey.org account and its API key as the CHOCO_API_KEY secret; a new package then waits for human moderation. |
