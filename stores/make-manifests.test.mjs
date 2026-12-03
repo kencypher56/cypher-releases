@@ -156,8 +156,9 @@ test('an AppImage or Linux tar.gz becomes a strict snap with the app\'s own plug
   assert.match(y, /cp -a "\$root" "\$dest"\n\s*chmod -R go\+rX "\$dest"/);
   const zk = release('cypher-zkteko-v2.0.7', ['CypherZKTeko-2.0.7-linux.tar.gz']);
   assert.match(snapFiles(cfg, zk, await pickFiles(zk)).files['snap/snapcraft.yaml'], /source-type: tar/);
-  const pr = release('cypher-printers-v1.0.1', ['CypherPrinters-1.0.1-x86_64.AppImage']);
-  assert.match(snapFiles(cfg, pr, await pickFiles(pr)).skip, /no snap entry/);
+  const pr = release('cypher-printers-v1.0.2', ['CypherPrinters-1.0.2-x86_64.AppImage']);
+  // It installs system printer drivers through the package manager, which only a classic snap can do.
+  assert.match(snapFiles(cfg, pr, await pickFiles(pr)).files['snap/snapcraft.yaml'], /^confinement: classic$/m);
 });
 
 test('Trainer becomes a classic snap: no sandbox, host libraries, like its AppImage', async () => {
