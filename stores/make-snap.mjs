@@ -7,8 +7,10 @@
 //   node stores/make-snap.mjs cypher-cv-v1.0.1 [--out dir] [--release release.json]
 //
 // Apps without a "snap" entry in stores/apps.json are skipped: Printers
-// installs system drivers and Trainer starts the host's Steam, which strict
-// confinement does not allow (they would need a reviewed classic snap).
+// installs system drivers, which no snap may do. Trainer starts the host's
+// Steam and Proton and reads the game's process, so its entry asks for a
+// classic snap: no sandbox and the host's libraries, exactly like its
+// AppImage. The Snap Store reviews classic snaps by hand before release.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -33,6 +35,7 @@ test -n "$exe" && test -x "$root/$exe"
 dest="$CRAFT_PART_INSTALL/opt/${slug}"
 mkdir -p "$CRAFT_PART_INSTALL/opt" "$CRAFT_PART_INSTALL/usr/share/applications"
 cp -a "$root" "$dest"
+chmod -R go+rX "$dest"
 rm -f "$dest/AppRun" "$dest/.DirIcon" "$dest"/*.desktop
 cp -L "$root/$icon.png" "$dest/icon.png"
 # Chromium's setuid sandbox cannot work inside a snap; snapd confines the app instead.
@@ -73,6 +76,7 @@ export function snapFiles(cfg, release, files) {
   if (!app.snap) return { skip: `${slug} has no snap entry in stores/apps.json` };
   const appimage = !!files.appimage;
   const electron = appimage && app.linux?.electron !== false;
+  const classic = app.snap.confinement === 'classic';
   const src = files.appimage || (app.linux?.exe && files.tarball);
   if (!src) return { skip: `${release.tag_name} has no AppImage or Linux tar.gz` };
 
@@ -83,28 +87,26 @@ version: '${version}'
 summary: ${q(app.snap.summary)}
 description: ${q(app.description)}
 grade: stable
-confinement: strict
+confinement: ${classic ? 'classic' : 'strict'}
 license: Proprietary
 website: ${q(`${cfg.site}/projects/${slug}`)}
 issues: ${q(cfg.supportUrl)}
 contact: ${q(cfg.supportUrl)}
 platforms:
   amd64:
-
+${classic ? 'lint:\n  ignore: [classic, library]\n' : ''}
 apps:
   ${slug}:
     command: opt/${slug}/launch
     desktop: usr/share/applications/${slug}.desktop
-    extensions: [gnome]
-    plugs: [${app.snap.plugs.join(', ')}]
-${electron ? '    environment:\n      TMPDIR: $XDG_RUNTIME_DIR\n' : ''}
+${classic ? '' : `    extensions: [gnome]\n    plugs: [${app.snap.plugs.join(', ')}]\n`}${electron && !classic ? '    environment:\n      TMPDIR: $XDG_RUNTIME_DIR\n' : ''}
 parts:
   ${slug}:
     plugin: nil
     source: ${q(src.url)}
     source-type: ${appimage ? 'file' : 'tar'}
     source-checksum: sha256/${src.sha256}
-${electron ? '    stage-packages: [libnss3, libnspr4, libxss1, libasound2t64, libgbm1, libsecret-1-0]\n' : ''}    override-build: |
+${electron && !classic ? '    stage-packages: [libnss3, libnspr4, libxss1, libasound2t64, libgbm1, libsecret-1-0]\n' : ''}    override-build: |
 ${block(appimage ? fromAppImage(slug) : fromTarball(slug, app), '      ')}
 `;
   return { name: slug, files: { 'snap/snapcraft.yaml': yaml } };

@@ -339,7 +339,11 @@
         "trainer"
       ],
       "short": "Runs your Windows game trainers with Steam and Proton games on Linux, and checks they connect.",
-      "description": "Cypher Trainer runs your Windows game trainers, FLiNG first, alongside games you play through Steam and Proton on Linux. It finds your Steam games by itself, notices when you start one, works out which process is really the game, and starts the trainer inside that game's own Proton session. Then it checks that the trainer can actually see and read the game, and tells you plainly whether it can."
+      "description": "Cypher Trainer runs your Windows game trainers, FLiNG first, alongside games you play through Steam and Proton on Linux. It finds your Steam games by itself, notices when you start one, works out which process is really the game, and starts the trainer inside that game's own Proton session. Then it checks that the trainer can actually see and read the game, and tells you plainly whether it can.",
+      "snap": {
+        "summary": "Runs Windows game trainers with Steam and Proton games on Linux",
+        "confinement": "classic"
+      }
     },
     "cypher-store": {
       "name": "Cypher Store",
