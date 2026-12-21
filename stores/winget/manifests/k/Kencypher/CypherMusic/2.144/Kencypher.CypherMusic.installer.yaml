@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
 
-PackageIdentifier: Kencypher.CypherContacts
-PackageVersion: 1.18
+PackageIdentifier: Kencypher.CypherMusic
+PackageVersion: 2.144
 MinimumOSVersion: 10.0.0.0
 InstallerType: inno
 Scope: machine
@@ -9,7 +9,7 @@ ElevationRequirement: elevatesSelf
 UpgradeBehavior: install
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/kencypher56/cypher-releases/releases/download/cypher-contacts-v1.18/CypherContacts-Setup-1.18.exe
-  InstallerSha256: 5FB18E86A11E6F85A36713747B538030CC53BE75CA5135E682921AFA95F0571C
+  InstallerUrl: https://github.com/kencypher56/cypher-releases/releases/download/cypher-music-v2.144/CypherMusic-Setup-2.144.exe
+  InstallerSha256: FA3534FEB5575CABD49858ADB4185FE8F205293C4A9AF379995FFCDE1FF8F260
 ManifestType: installer
 ManifestVersion: 1.12.0

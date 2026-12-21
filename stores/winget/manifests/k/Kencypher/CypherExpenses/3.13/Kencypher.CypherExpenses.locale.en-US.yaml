@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
 
 PackageIdentifier: Kencypher.CypherExpenses
-PackageVersion: 3.11
+PackageVersion: 3.13
 PackageLocale: en-US
 Publisher: "Kencypher"
 PublisherUrl: https://github.com/kencypher56
@@ -22,6 +22,6 @@ Tags:
 - ledger
 - pdf-reports
 - offline
-ReleaseNotesUrl: https://github.com/kencypher56/cypher-releases/releases/tag/cypher-expenses-v3.11
+ReleaseNotesUrl: https://github.com/kencypher56/cypher-releases/releases/tag/cypher-expenses-v3.13
 ManifestType: defaultLocale
 ManifestVersion: 1.12.0
