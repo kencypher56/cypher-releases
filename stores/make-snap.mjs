@@ -6,11 +6,10 @@
 //
 //   node stores/make-snap.mjs cypher-cv-v1.0.1 [--out dir] [--release release.json]
 //
-// Apps without a "snap" entry in stores/apps.json are skipped: Printers
-// installs system drivers, which no snap may do. Trainer starts the host's
-// Steam and Proton and reads the game's process, so its entry asks for a
-// classic snap: no sandbox and the host's libraries, exactly like its
-// AppImage. The Snap Store reviews classic snaps by hand before release.
+// Apps without a "snap" entry in stores/apps.json are skipped. Printers and
+// Trainer have none: both need classic confinement, and Canonical's rules rule
+// them out (Printers installs native packages through pkexec, Trainer depends
+// on the host's Steam and Proton). See "Snap Store" in stores/SUBMIT.md.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
