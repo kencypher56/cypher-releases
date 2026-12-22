@@ -326,11 +326,7 @@
         "utility"
       ],
       "short": "Finds your printers, checks each driver is right for the exact model, and installs a verified one.",
-      "description": "Cypher Printers finds the printers connected over USB, Ethernet and Wi-Fi, works out the exact model, checks whether the installed driver is right for that model and your system, and installs a verified driver when one is missing. It never installs a driver just because the brand matches, and it goes online only to fetch a driver: through your package manager on Linux, or from Windows Update, the Microsoft Update Catalog and the manufacturer's own site on Windows.",
-      "snap": {
-        "summary": "Finds your printers, checks each driver fits the exact model, installs one",
-        "confinement": "classic"
-      }
+      "description": "Cypher Printers finds the printers connected over USB, Ethernet and Wi-Fi, works out the exact model, checks whether the installed driver is right for that model and your system, and installs a verified driver when one is missing. It never installs a driver just because the brand matches, and it goes online only to fetch a driver: through your package manager on Linux, or from Windows Update, the Microsoft Update Catalog and the manufacturer's own site on Windows."
     },
     "cypher-trainer": {
       "name": "Cypher Trainer",
@@ -343,11 +339,7 @@
         "trainer"
       ],
       "short": "Runs your Windows game trainers with Steam and Proton games on Linux, and checks they connect.",
-      "description": "Cypher Trainer runs your Windows game trainers, FLiNG first, alongside games you play through Steam and Proton on Linux. It finds your Steam games by itself, notices when you start one, works out which process is really the game, and starts the trainer inside that game's own Proton session. Then it checks that the trainer can actually see and read the game, and tells you plainly whether it can.",
-      "snap": {
-        "summary": "Runs Windows game trainers with Steam and Proton games on Linux",
-        "confinement": "classic"
-      }
+      "description": "Cypher Trainer runs your Windows game trainers, FLiNG first, alongside games you play through Steam and Proton on Linux. It finds your Steam games by itself, notices when you start one, works out which process is really the game, and starts the trainer inside that game's own Proton session. Then it checks that the trainer can actually see and read the game, and tells you plainly whether it can."
     },
     "cypher-store": {
       "name": "Cypher Store",
