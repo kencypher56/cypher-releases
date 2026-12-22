@@ -1,0 +1,23 @@
+# The CUPS command-line tools Cypher Printers runs. The runtime has the CUPS
+# library only. They are linked with their own copy of it, and look for the
+# socket where "--socket=cups" puts the computer's.
+name: cups-tools
+buildsystem: simple
+build-commands:
+  - >-
+    ./configure --prefix=/app --disable-shared --with-tls=openssl --with-dnssd=no
+    --disable-dbus --disable-gssapi --disable-libpaper --disable-libusb --disable-pam --with-ondemand=no
+    --with-rundir=/run/cups --with-domainsocket=/run/cups/cups.sock
+  - make -j$FLATPAK_BUILDER_N_JOBS -C cups libcups.a
+  - make -j$FLATPAK_BUILDER_N_JOBS -C systemv lpadmin lpinfo lpstat lpoptions lp cancel cupsaccept
+  - cd systemv && install -Dm755 -t /app/bin lpadmin lpinfo lpstat lpoptions lp cancel cupsaccept
+  - for t in cupsenable cupsdisable cupsreject; do ln -s cupsaccept /app/bin/$t; done
+  - install -Dm644 -t /app/share/cups/data default-testpage.pdf
+  - install -Dm644 -t /app/share/licenses/cups LICENSE NOTICE
+sources:
+  - type: archive
+    url: https://github.com/OpenPrinting/cups/releases/download/v2.4.21/cups-2.4.21-source.tar.gz
+    sha256: 7ec48cf2a818266a31f8c38cb4c986c689f7776605de83b352a55e7281bea70f
+  - type: file
+    url: https://raw.githubusercontent.com/OpenPrinting/libcupsfilters/2.1.1/data/default-testpage.pdf
+    sha256: ac37a9ccbc897d6e2b52c708e1db78c88adae7a3d8b260223e8cc61e90ee7261

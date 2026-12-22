@@ -7,13 +7,14 @@
 //
 // An Electron AppImage is built on org.electronjs.Electron2.BaseApp; a Linux
 // tar.gz (a PyInstaller build) runs on the plain freedesktop runtime. Apps
-// without a "flatpak" entry in stores/apps.json are skipped: Printers installs
-// system drivers and Trainer starts the host's Steam, which a sandbox cannot.
+// without a "flatpak" entry in stores/apps.json are skipped: Trainer starts the
+// host's Steam, which a sandbox cannot. Printers reaches the host's CUPS through
+// its socket and leaves driver packages to the user.
 
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseTag, pickFiles } from './make-manifests.mjs';
+import { compareVersions, parseTag, pickFiles } from './make-manifests.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const RUNTIME = '25.08';
@@ -33,7 +34,7 @@ function metainfo(cfg, app, slug, id, version, release) {
     <name>${xml(cfg.author)}</name>
   </developer>
   <description>
-    <p>${xml(app.description)}</p>
+    <p>${xml(app.flatpak.description || app.description)}</p>
   </description>
   <launchable type="desktop-id">${id}.desktop</launchable>
   <url type="homepage">${xml(`${cfg.site}/projects/${slug}`)}</url>
@@ -51,7 +52,9 @@ export function flatpakFiles(cfg, release, files) {
   const app = cfg.apps[slug];
   if (!app) return { skip: `${slug} is not in stores/apps.json` };
   if (!app.flatpak) return { skip: `${slug} has no flatpak entry in stores/apps.json` };
-  const { id, permissions } = app.flatpak;
+  const { id, permissions, since, modules = [] } = app.flatpak;
+  // Below this version the app does not know it runs in a Flatpak.
+  if (since && compareVersions(version, since) < 0) return { skip: `${slug} is a Flatpak from ${since} on` };
   const appimage = !!files.appimage;
   // Electron AppImages build on the Electron base app; others (Share is PyInstaller) do not.
   const electron = appimage && app.linux?.electron !== false;
@@ -70,6 +73,7 @@ export function flatpakFiles(cfg, release, files) {
     `finish-args:`,
     ...[...new Set(finish)].map(a => `  - ${a}`),
     `modules:`,
+    ...modules.map(m => `  - ${m}`),
     `  - name: ${slug}`,
     `    buildsystem: simple`,
     `    sources:`,
@@ -88,6 +92,7 @@ export function flatpakFiles(cfg, release, files) {
   ];
   return {
     id,
+    modules,
     script: appimage ? 'install-appimage.sh' : 'install-tarball.sh',
     files: { [`${id}.yml`]: lines.join('\n'), [`${id}.metainfo.xml`]: metainfo(cfg, app, slug, id, version, release) }
   };
@@ -113,7 +118,7 @@ async function main(argv) {
   const dir = join(opt('--out') || 'flatpak-out', out.id);
   mkdirSync(dir, { recursive: true });
   for (const [name, text] of Object.entries(out.files)) writeFileSync(join(dir, name), text);
-  copyFileSync(join(HERE, 'flatpak', out.script), join(dir, out.script));
+  for (const name of [out.script, ...out.modules]) copyFileSync(join(HERE, 'flatpak', name), join(dir, name));
   console.log(`${out.id}: ${dir}`);
 }
 

@@ -124,6 +124,23 @@ test('an Electron AppImage becomes a Flatpak on the Electron base app, with its 
   assert.match(out.files['io.github.kencypher56.CypherCV.metainfo.xml'], /<project_license>LicenseRef-proprietary/);
 });
 
+test('Printers becomes a Flatpak that reaches CUPS and carries its command-line tools, from the version made for it', async () => {
+  const { flatpakFiles } = await import('./make-flatpak.mjs');
+  const r = release('cypher-printers-v1.0.5', ['CypherPrinters-1.0.5.exe', 'CypherPrinters-1.0.5-x86_64.AppImage']);
+  const out = flatpakFiles(cfg, r, await pickFiles(r));
+  const yml = out.files['io.github.kencypher56.CypherPrinters.yml'];
+  assert.match(yml, /^  - --socket=cups$/m);
+  assert.match(yml, /^modules:\n  - cups-tools\.yml\n  - name: cypher-printers$/m);
+  assert.deepEqual(out.modules, ['cups-tools.yml']);
+  assert.match(out.files['io.github.kencypher56.CypherPrinters.metainfo.xml'], /A Flatpak cannot install system packages/);
+  const tools = readFileSync(new URL('./flatpak/cups-tools.yml', import.meta.url), 'utf8');
+  for (const t of ['lpadmin', 'lpinfo', 'lpstat', 'lpoptions', 'lp', 'cancel', 'cupsaccept', 'cupsenable', 'cupsdisable', 'cupsreject']) {
+    assert.match(tools, new RegExp(`\\b${t}\\b`), t);
+  }
+  const older = release('cypher-printers-v1.0.4', ['CypherPrinters-1.0.4-x86_64.AppImage']);
+  assert.match(flatpakFiles(cfg, older, await pickFiles(older)).skip, /is a Flatpak from 1\.0\.5 on/);
+});
+
 test('a Linux tar.gz becomes a Flatpak without the Electron base; sandbox-hostile apps get none', async () => {
   const { flatpakFiles } = await import('./make-flatpak.mjs');
   const zk = release('cypher-zkteko-v2.0.7', ['CypherZKTeko-2.0.7-linux.tar.gz']);
@@ -136,8 +153,8 @@ test('a Linux tar.gz becomes a Flatpak without the Electron base; sandbox-hostil
   const share = flatpakFiles(cfg, sh, await pickFiles(sh));
   assert.doesNotMatch(share.files[`${share.id}.yml`], /Electron2/, 'Share is PyInstaller, not Electron');
   assert.equal(share.script, 'install-appimage.sh');
-  const pr = release('cypher-printers-v1.0.1', ['CypherPrinters-1.0.1-x86_64.AppImage']);
-  assert.match(flatpakFiles(cfg, pr, await pickFiles(pr)).skip, /no flatpak entry/);
+  const tr = release('cypher-trainer-v1.0.2', ['CypherTrainer-1.0.2-x86_64.AppImage']);
+  assert.match(flatpakFiles(cfg, tr, await pickFiles(tr)).skip, /no flatpak entry/);
 });
 
 test('an AppImage or Linux tar.gz becomes a strict snap with the app\'s own plugs', async () => {

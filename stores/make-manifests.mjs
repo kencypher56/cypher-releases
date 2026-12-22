@@ -25,6 +25,9 @@ export function parseTag(tag) {
   return { slug: m[1], version: m[2] };
 }
 
+/** Below zero when version a is older than b: 1.0.10 is newer than 1.0.9. */
+export const compareVersions = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+
 const KINDS = [['exe', /\.exe$/i], ['appimage', /\.AppImage$/], ['tarball', /-linux\.tar\.gz$/], ['apk', /\.apk$/i]];
 
 /** The release's exe, AppImage, Linux tar.gz and apk, each with its SHA-256. */

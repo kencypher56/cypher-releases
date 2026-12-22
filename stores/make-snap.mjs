@@ -15,11 +15,10 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseTag, pickFiles } from './make-manifests.mjs';
+import { compareVersions, parseTag, pickFiles } from './make-manifests.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const q = s => JSON.stringify(String(s)); // a JSON string is a valid YAML double-quoted scalar
-const compareVersions = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 const block = (text, pad) => text.trim().split('\n').map(l => (l ? pad + l : '')).join('\n');
 
 // Unpacks an Electron AppImage; AppRun names the executable as BIN="$APPDIR/<name>".

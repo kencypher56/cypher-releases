@@ -114,7 +114,9 @@ Visualizer's `audio-record` plug is not connected automatically: users run `snap
 
 ## Flatpak (Linux)
 
-Nine self-hosted `.flatpak` bundles (same nine apps as the snaps), built with flatpak-builder on the freedesktop 25.08 runtime and the Electron base app, installed and started to check (`stores/make-flatpak.mjs`). They are attached to each GitHub release; users install one with `flatpak install --user <file>.flatpak`, which fetches the runtime from Flathub. Bundles do not update through `flatpak update`. Inside a Flatpak, snap or AUR install the app's own update check still downloads the new AppImage and only shows the file, because it cannot replace a package-managed install; teaching it to say "update with your package manager" instead is a change to the shared updater that reaches users with each app's next release.
+Self-hosted `.flatpak` bundles for ten apps (every desktop app but Trainer), built with flatpak-builder on the freedesktop 25.08 runtime and the Electron base app, installed and started to check (`stores/make-flatpak.mjs`). They are attached to each GitHub release; users install one with `flatpak install --user <file>.flatpak`, which fetches the runtime from Flathub. Bundles do not update through `flatpak update`. Inside a Flatpak the app's own update check opens its Cypher Store page, where the new bundle is (Printers from 1.0.5; the other apps get this with their next release, and until then download an AppImage that cannot replace the installed app).
+
+Printers is a Flatpak from 1.0.5 on. It reaches the computer's CUPS through `--socket=cups` and carries the CUPS command-line tools, which the runtime lacks (`stores/flatpak/cups-tools.yml`). It cannot install driver packages, so it shows the command instead. A computer without CUPS has no socket to hand over: the app then says to start CUPS and open it again.
 
 Later releases get their bundle from the workflow's flatpak job, automatically.
 
