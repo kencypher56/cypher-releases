@@ -158,12 +158,24 @@ test('an AppImage or Linux tar.gz becomes a strict snap with the app\'s own plug
   assert.match(snapFiles(cfg, zk, await pickFiles(zk)).files['snap/snapcraft.yaml'], /source-type: tar/);
 });
 
-test('Printers and Trainer get no snap: Canonical does not support classic confinement for them', async () => {
+test('Trainer gets no snap: Canonical does not support classic confinement for it', async () => {
   const { snapFiles } = await import('./make-snap.mjs');
-  for (const [tag, file] of [['cypher-printers-v1.0.3', 'CypherPrinters-1.0.3-x86_64.AppImage'], ['cypher-trainer-v1.0.2', 'CypherTrainer-1.0.2-x86_64.AppImage']]) {
-    const r = release(tag, [file]);
-    assert.match(snapFiles(cfg, r, await pickFiles(r)).skip, /has no snap entry/);
-  }
+  const r = release('cypher-trainer-v1.0.2', ['CypherTrainer-1.0.2-x86_64.AppImage']);
+  assert.match(snapFiles(cfg, r, await pickFiles(r)).skip, /has no snap entry/);
+});
+
+test('Printers is a strict snap that carries the CUPS tools, from the first version that supports it', async () => {
+  const { snapFiles } = await import('./make-snap.mjs');
+  const at = async v => { const r = release(`cypher-printers-v${v}`, [`CypherPrinters-${v}-x86_64.AppImage`]); return snapFiles(cfg, r, await pickFiles(r)); };
+  assert.match((await at('1.0.3')).skip, /from 1\.0\.4 on/);
+  assert.ok((await at('1.0.10')).files, '1.0.10 is newer than 1.0.4');
+  const y = (await at('1.0.4')).files['snap/snapcraft.yaml'];
+  assert.match(y, /^confinement: strict$/m);
+  assert.match(y, /plugs: \[network, network-bind, cups-control, hardware-observe, home, removable-media\]/);
+  assert.match(y, /stage-packages: \[libnss3, .*, cups-client, libcupsfilters2-common\]/);
+  assert.match(y, /^description: .*sudo snap connect cypher-printers:cups-control/m);
+  assert.doesNotMatch(y, /through your package manager on Linux/, 'the snap cannot install packages');
+  assert.ok(/^summary: (.*)$/m.exec(y)[1].length <= 78);
 });
 
 test('a classic entry becomes a classic snap: no sandbox, host libraries, like its AppImage', async () => {
