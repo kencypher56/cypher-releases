@@ -6,10 +6,11 @@
 //
 //   node stores/make-snap.mjs cypher-cv-v1.0.1 [--out dir] [--release release.json]
 //
-// Apps without a "snap" entry in stores/apps.json are skipped. Printers and
-// Trainer have none: both need classic confinement, and Canonical's rules rule
-// them out (Printers installs native packages through pkexec, Trainer depends
-// on the host's Steam and Proton). See "Snap Store" in stores/SUBMIT.md.
+// Apps without a "snap" entry in stores/apps.json are skipped. Trainer has
+// none: it depends on the host's Steam and Proton, so it needs classic
+// confinement, which Canonical's rules rule out. Printers is a strict snap that
+// reaches CUPS through cups-control and leaves driver packages to the user.
+// See "Snap Store" in stores/SUBMIT.md.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -18,6 +19,7 @@ import { parseTag, pickFiles } from './make-manifests.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const q = s => JSON.stringify(String(s)); // a JSON string is a valid YAML double-quoted scalar
+const compareVersions = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 const block = (text, pad) => text.trim().split('\n').map(l => (l ? pad + l : '')).join('\n');
 
 // Unpacks an Electron AppImage; AppRun names the executable as BIN="$APPDIR/<name>".
@@ -78,13 +80,19 @@ export function snapFiles(cfg, release, files) {
   const classic = app.snap.confinement === 'classic';
   const src = files.appimage || (app.linux?.exe && files.tarball);
   if (!src) return { skip: `${release.tag_name} has no AppImage or Linux tar.gz` };
+  // Below this version the app does not know it runs in a snap.
+  if (app.snap.since && compareVersions(version, app.snap.since) < 0) return { skip: `${slug} is a snap from ${app.snap.since} on` };
+  const stage = [
+    ...(electron && !classic ? ['libnss3', 'libnspr4', 'libxss1', 'libasound2t64', 'libgbm1', 'libsecret-1-0'] : []),
+    ...(app.snap.stagePackages || []),
+  ];
 
   const yaml = `name: ${slug}
 title: ${q(app.name)}
 base: core24
 version: '${version}'
 summary: ${q(app.snap.summary)}
-description: ${q(app.description)}
+description: ${q(app.snap.description || app.description)}
 grade: stable
 confinement: ${classic ? 'classic' : 'strict'}
 license: Proprietary
@@ -105,7 +113,7 @@ parts:
     source: ${q(src.url)}
     source-type: ${appimage ? 'file' : 'tar'}
     source-checksum: sha256/${src.sha256}
-${electron && !classic ? '    stage-packages: [libnss3, libnspr4, libxss1, libasound2t64, libgbm1, libsecret-1-0]\n' : ''}    override-build: |
+${stage.length ? `    stage-packages: [${stage.join(', ')}]\n` : ''}    override-build: |
 ${block(appimage ? fromAppImage(slug) : fromTarball(slug, app), '      ')}
 `;
   return { name: slug, files: { 'snap/snapcraft.yaml': yaml } };

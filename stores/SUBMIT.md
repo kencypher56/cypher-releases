@@ -91,9 +91,11 @@ Skipped at your request on 2026-11-27: the Seller Portal sign-up asked for fees.
 
 ## Snap Store (Linux)
 
-Nine strict snaps: Music, Contacts, Expenses, BOT, Tools, Share, Visualizer, CV and Cypher-ZKTeko (`stores/make-snap.mjs`). Snaps cannot be built on this PC (no snapd), so the "Publish to stores" workflow builds them on GitHub's Ubuntu runners.
+Ten strict snaps: Music, Contacts, Expenses, BOT, Tools, Share, Visualizer, CV, Cypher-ZKTeko and, from 1.0.4, Printers (`stores/make-snap.mjs`). Snaps cannot be built on this PC (no snapd), so the "Publish to stores" workflow builds them on GitHub's Ubuntu runners.
 
-Printers and Trainer are left out. Both would need classic confinement, and both fall under [reasons Canonical does not support](https://snapcraft.io/docs/reference/administration/reviewing-classic-confinement-snaps/): Printers installs native packages and uses `pkexec`; Trainer depends on the Steam and Proton installed on the host. The request form also asks for a public source repository, logs from a strict build, and a publisher that is an organisation, a well-known project or a trusted group. Both stay available as AppImages.
+Printers works inside the sandbox from 1.0.4: it sets printers up through CUPS with the drivers the system already has, and shows the command for a driver package instead of installing it. Users connect it once with `sudo snap connect cypher-printers:cups-control` (Snap does not connect that automatically; auto-connection can be asked for on the Snap Store forum). An earlier upload of Printers as a *classic* snap waits in the review queue; reject it at https://dashboard.snapcraft.io/snaps/cypher-printers/ first, because the store holds later uploads behind it.
+
+Trainer is left out. It must run inside the game's own Proton session, with the Steam and Proton installed on the host, which needs classic confinement and falls under [reasons Canonical does not support](https://snapcraft.io/docs/reference/administration/reviewing-classic-confinement-snaps/). It stays available as an AppImage.
 
 1. Sign in at https://snapcraft.io with an Ubuntu One account and register the nine names at https://snapcraft.io/register-snap: cypher-music, cypher-contacts, cypher-expenses, cypher-bot, cypher-tools, cypher-share, cypher-visualizer, cypher-cv, cypher-zkteko.
 2. Make upload credentials. This needs snapcraft, which on Deepin means installing snapd first (your machine, your call):
