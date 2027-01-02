@@ -8,10 +8,12 @@
   "copyright": "Copyright (C) 2026 Muhammad Waleed Amjad (Kencypher)",
   "license": "Proprietary freeware",
   "licenseUrl": "https://github.com/kencypher56/cypher-releases/blob/master/LICENSE.txt",
+  "privacyUrl": "https://cypherstore.vercel.app/privacy",
   "apps": {
     "cypher-music": {
       "name": "Cypher Music",
       "wingetId": "Kencypher.CypherMusic",
+      "onPrivacyPage": true,
       "chocoId": "cypher-music",
       "sourceforge": "cypher-music",
       "exe": {
@@ -51,6 +53,7 @@
     "cypher-contacts": {
       "name": "Cypher Contacts",
       "wingetId": "Kencypher.CypherContacts",
+      "onPrivacyPage": true,
       "chocoId": "cypher-contacts",
       "sourceforge": "cypher-contacts",
       "exe": {
@@ -88,6 +91,7 @@
     "cypher-expenses": {
       "name": "Cypher Expenses",
       "wingetId": "Kencypher.CypherExpenses",
+      "onPrivacyPage": true,
       "chocoId": "cypher-expenses",
       "sourceforge": "cypher-expenses",
       "exe": {
@@ -162,6 +166,7 @@
     "cypher-tools": {
       "name": "Cypher Tools",
       "wingetId": "Kencypher.CypherTools",
+      "onPrivacyPage": true,
       "chocoId": "cypher-tools",
       "sourceforge": "cypher-tools",
       "exe": {
@@ -199,6 +204,7 @@
     "cypher-share": {
       "name": "Cypher Share",
       "wingetId": "Kencypher.CypherShare",
+      "onPrivacyPage": true,
       "chocoId": "cypher-share",
       "sourceforge": "cypher-share",
       "exe": {
@@ -239,6 +245,7 @@
     "cypher-visualizer": {
       "name": "Cypher Visualizer",
       "wingetId": "Kencypher.CypherVisualizer",
+      "onPrivacyPage": true,
       "chocoId": "cypher-visualizer",
       "sourceforge": "cypher-visualizer",
       "exe": {
@@ -274,6 +281,7 @@
     "cypher-cv": {
       "name": "Cypher CV",
       "wingetId": "Kencypher.CypherCV",
+      "onPrivacyPage": true,
       "chocoId": "cypher-cv",
       "sourceforge": "cypher-cv",
       "exe": {
@@ -311,6 +319,7 @@
     "cypher-printers": {
       "name": "Cypher Printers",
       "wingetId": "Kencypher.CypherPrinters",
+      "onPrivacyPage": true,
       "chocoId": "cypher-printers",
       "sourceforge": "cypher-printers",
       "exe": {

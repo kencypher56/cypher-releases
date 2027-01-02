@@ -1,11 +1,12 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
 
 PackageIdentifier: Kencypher.CypherMusic
-PackageVersion: 2.144
+PackageVersion: 2.146
 PackageLocale: en-US
 Publisher: "Kencypher"
 PublisherUrl: https://github.com/kencypher56
 PublisherSupportUrl: https://github.com/kencypher56/cypher-releases/issues
+PrivacyUrl: https://cypherstore.vercel.app/privacy
 Author: "Muhammad Waleed Amjad (Kencypher)"
 PackageName: "Cypher Music"
 PackageUrl: https://cypherstore.vercel.app/projects/cypher-music
@@ -23,6 +24,6 @@ Tags:
 - stem-separation
 - karaoke
 - offline
-ReleaseNotesUrl: https://github.com/kencypher56/cypher-releases/releases/tag/cypher-music-v2.144
+ReleaseNotesUrl: https://github.com/kencypher56/cypher-releases/releases/tag/cypher-music-v2.146
 ManifestType: defaultLocale
 ManifestVersion: 1.12.0

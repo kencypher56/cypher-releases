@@ -60,6 +60,17 @@ test('a portable exe gets a portable manifest and a shim, no uninstaller', async
   assert.match(out.files['chocolatey/cypher-cv/tools/chocolateyinstall.ps1'], /\.gui/);
 });
 
+test('an app covered by the public privacy page names it in its WinGet manifest; others do not', async () => {
+  const locale = async (tag, exe) => {
+    const out = await build(cfg, release(tag, [exe]));
+    return out.files[Object.keys(out.files).find(f => f.endsWith('.locale.en-US.yaml'))];
+  };
+  for (const [tag, exe] of [['cypher-contacts-v1.20', 'CypherContacts-Setup-1.20.exe'], ['cypher-printers-v1.0.5', 'CypherPrinters-1.0.5.exe']]) {
+    assert.match(await locale(tag, exe), /\nPrivacyUrl: https:\/\/cypherstore\.vercel\.app\/privacy\n/);
+  }
+  assert.doesNotMatch(await locale('cypher-bot-v1.133', 'CypherBot-Setup-1.133.exe'), /PrivacyUrl/);
+});
+
 test('a Linux-only release prepares only the Linux stores', async () => {
   const out = await build(cfg, release('cypher-share-v3.1.1', ['CypherShare-3.1.1-x86_64.AppImage', 'CypherShare-3.1.1-x86_64.AppImage.sha256']));
   assert.deepEqual([out.exe, out.appimage, out.apk], [false, true, false]);

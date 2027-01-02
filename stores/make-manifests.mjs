@@ -72,6 +72,8 @@ export function wingetFiles(cfg, app, slug, version, exe, release) {
       `Installers:\n- Architecture: x64\n  InstallerUrl: ${exe.url}\n  InstallerSha256: ${exe.sha256.toUpperCase()}\n` + tail('installer'),
     [join(dir, `${id}.locale.en-US.yaml`)]: head('defaultLocale') +
       `PackageLocale: en-US\nPublisher: ${q(cfg.publisher)}\nPublisherUrl: ${cfg.publisherUrl}\nPublisherSupportUrl: ${cfg.supportUrl}\n` +
+      // WinGet wants a policy that covers this very app, so only apps the page names get it.
+      (app.onPrivacyPage ? `PrivacyUrl: ${cfg.privacyUrl}\n` : '') +
       `Author: ${q(cfg.author)}\nPackageName: ${q(app.name)}\nPackageUrl: ${cfg.site}/projects/${slug}\n` +
       `License: ${q(cfg.license)}\nLicenseUrl: ${cfg.licenseUrl}\nCopyright: ${q(cfg.copyright)}\n` +
       `ShortDescription: ${q(app.short)}\nDescription: ${q(app.description)}\n` +

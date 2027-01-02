@@ -1,11 +1,12 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
 
 PackageIdentifier: Kencypher.CypherPrinters
-PackageVersion: 1.0.3
+PackageVersion: 1.0.5
 PackageLocale: en-US
 Publisher: "Kencypher"
 PublisherUrl: https://github.com/kencypher56
 PublisherSupportUrl: https://github.com/kencypher56/cypher-releases/issues
+PrivacyUrl: https://cypherstore.vercel.app/privacy
 Author: "Muhammad Waleed Amjad (Kencypher)"
 PackageName: "Cypher Printers"
 PackageUrl: https://cypherstore.vercel.app/projects/cypher-printers
@@ -21,6 +22,6 @@ Tags:
 - usb
 - network-printer
 - utility
-ReleaseNotesUrl: https://github.com/kencypher56/cypher-releases/releases/tag/cypher-printers-v1.0.3
+ReleaseNotesUrl: https://github.com/kencypher56/cypher-releases/releases/tag/cypher-printers-v1.0.5
 ManifestType: defaultLocale
 ManifestVersion: 1.12.0
